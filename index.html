@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Center Development — 2025/2026 Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a2235;
+            --bg-card-hover: #1f2a40;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-indigo: #6366f1;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #1e293b;
+            --gradient-1: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --gradient-2: linear-gradient(135deg, #06b6d4, #10b981);
+            --gradient-3: linear-gradient(135deg, #f59e0b, #f43f5e);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(139,92,246,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 100%, rgba(6,182,212,0.1) 0%, transparent 50%);
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        .hero-content { position: relative; z-index: 1; max-width: 900px; }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--accent-blue);
+            font-weight: 500;
+            margin-bottom: 2rem;
+            letter-spacing: 0.05em;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin: 0 auto 3rem;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1.5rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero-stat {
+            padding: 1.25rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-stat .value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-stat .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10,14,26,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+        }
+
+        .nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 0.75rem 0;
+        }
+
+        .nav-inner::-webkit-scrollbar { display: none; }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-header {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-blue);
+            margin-bottom: 0.75rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            max-width: 700px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(59,130,246,0.3);
+            transform: translateY(-2px);
+        }
+
+        .card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .card p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* Grid Layouts */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+
+        /* Chart Containers */
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .chart-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-card .subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            max-height: 380px;
+        }
+
+        /* Lifecycle Timeline */
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 38px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-1);
+            border-radius: 2px;
+            z-index: 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 0 1.5rem;
+            text-align: center;
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin: 28px auto 1.5rem;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 0 0 6px var(--bg-primary);
+        }
+
+        .timeline-item:nth-child(1) .timeline-dot { background: var(--accent-blue); }
+        .timeline-item:nth-child(2) .timeline-dot { background: var(--accent-purple); }
+        .timeline-item:nth-child(3) .timeline-dot { background: var(--accent-green); }
+        .timeline-item:nth-child(4) .timeline-dot { background: var(--accent-amber); }
+
+        .timeline-item .phase-num {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .timeline-item h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .timeline-item ul {
+            list-style: none;
+            text-align: left;
+            padding: 0;
+        }
+
+        .timeline-item li {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            padding: 0.3rem 0;
+            padding-left: 1.25rem;
+            position: relative;
+        }
+
+        .timeline-item li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--text-muted);
+        }
+
+        /* Tier Cards */
+        .tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+
+        .tier-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tier-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .tier-card:nth-child(1)::before { background: var(--accent-rose); }
+        .tier-card:nth-child(2)::before { background: var(--accent-amber); }
+        .tier-card:nth-child(3)::before { background: var(--accent-blue); }
+        .tier-card:nth-child(4)::before { background: var(--accent-green); }
+
+        .tier-num {
+            font-size: 2.5rem;
+            font-weight: 900;
+            opacity: 0.15;
+            margin-bottom: -0.5rem;
+        }
+
+        .tier-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .tier-card .uptime { font-size: 1.6rem; font-weight: 800; margin: 0.75rem 0; }
+        .tier-card .downtime { font-size: 0.85rem; color: var(--text-muted); }
+
+        .tier-card:nth-child(1) .uptime { color: var(--accent-rose); }
+        .tier-card:nth-child(2) .uptime { color: var(--accent-amber); }
+        .tier-card:nth-child(3) .uptime { color: var(--accent-blue); }
+        .tier-card:nth-child(4) .uptime { color: var(--accent-green); }
+
+        /* Data Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            background: rgba(59,130,246,0.08);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 1rem 1.5rem;
+            font-size: 0.95rem;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            color: var(--text-secondary);
+        }
+
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .data-table td:first-child { font-weight: 600; color: var(--text-primary); }
+
+        /* KPI Strip */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .kpi {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .kpi .icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .kpi .value { font-size: 1.8rem; font-weight: 800; }
+        .kpi .label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+        .kpi:nth-child(1) .value { color: var(--accent-blue); }
+        .kpi:nth-child(2) .value { color: var(--accent-green); }
+        .kpi:nth-child(3) .value { color: var(--accent-purple); }
+        .kpi:nth-child(4) .value { color: var(--accent-amber); }
+        .kpi:nth-child(5) .value { color: var(--accent-cyan); }
+
+        /* Tech Cards */
+        .tech-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-card .tech-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tech-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+
+        .tech-card .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        .tag-active { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+        .tag-emerging { background: rgba(245,158,11,0.15); color: var(--accent-amber); }
+        .tag-future { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+
+        /* Player logos */
+        .player-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .player-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: all 0.3s;
+        }
+
+        .player-card:hover {
+            border-color: rgba(59,130,246,0.3);
+            transform: translateY(-2px);
+        }
+
+        .player-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .player-info h4 { font-size: 1rem; font-weight: 700; }
+        .player-info .role { font-size: 0.8rem; color: var(--text-muted); }
+        .player-info .detail { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem; }
+
+        /* Challenges */
+        .challenge-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+
+        .challenge-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            border-left: 4px solid;
+        }
+
+        .challenge-item:nth-child(1) { border-left-color: var(--accent-rose); }
+        .challenge-item:nth-child(2) { border-left-color: var(--accent-amber); }
+        .challenge-item:nth-child(3) { border-left-color: var(--accent-purple); }
+        .challenge-item:nth-child(4) { border-left-color: var(--accent-cyan); }
+
+        .challenge-item h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .challenge-item p { font-size: 0.9rem; color: var(--text-secondary); }
+
+        /* Footer */
+        footer {
+            padding: 3rem 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer a { color: var(--accent-blue); text-decoration: none; }
+
+        /* Scroll animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .timeline::before { display: none; }
+            section { padding: 3rem 0; }
+            .hero-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+        <div class="hero-badge">📊 Research Report — April 2026</div>
+        <h1>Data Center Development</h1>
+        <p>A comprehensive analysis of the infrastructure, economics, and technologies powering the global data center boom in 2025–2026.</p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="value">$527B</div>
+                <div class="label">Global Market</div>
+            </div>
+            <div class="hero-stat">
+                <div class="value">12-14%</div>
+                <div class="label">CAGR to 2030</div>
+            </div>
+            <div class="hero-stat">
+                <div class="value">$600B+</div>
+                <div class="label">Hyperscaler CapEx '26</div>
+            </div>
+            <div class="hero-stat">
+                <div class="value">200 GW</div>
+                <div class="label">Power Demand by 2030</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Navigation -->
+<nav>
+    <div class="nav-inner">
+        <a class="nav-link" href="#lifecycle">Lifecycle</a>
+        <a class="nav-link" href="#tiers">Tier Standards</a>
+        <a class="nav-link" href="#infrastructure">Infrastructure</a>
+        <a class="nav-link" href="#market">Market & Growth</a>
+        <a class="nav-link" href="#economics">Economics</a>
+        <a class="nav-link" href="#sustainability">Sustainability</a>
+        <a class="nav-link" href="#technology">Technology</a>
+        <a class="nav-link" href="#players">Key Players</a>
+        <a class="nav-link" href="#challenges">Challenges</a>
+    </div>
+</nav>
+
+<!-- Lifecycle -->
+<section id="lifecycle">
+    <div class="container">
+        <div class="section-header fade-in">
+            <div class="section-label">📋 Phase 1</div>
+            <h2>Development Lifecycle</h2>
+            <p>From site selection to go-live — the four phases every data center project follows.</p>
+        </div>
+        <div class="timeline fade-in">
+            <div class="timeline-item">
+                <div class="phase-num">Phase 1</div>
+                <div class="timeline-dot"></div>
+                <h3>Planning</h3>
+                <ul>
+                    <li>Site selection & feasibility</li>
+                    <li>Power & connectivity analysis</li>
+                    <li>ESG & risk assessment</li>
+                    <li>Stakeholder alignment</li>
+                </ul>
+            </div>
+            <div class="timeline-item">
+                <div class="phase-num">Phase 2</div>
+                <div class="timeline-dot"></div>
+                <h3>Design</h3>
+                <ul>
+                    <li>MEP engineering</li>
+                    <li>BIM & digital twin modeling</li>
+                    <li>Modular/scalable architecture</li>
+                    <li>Sustainability integration</li>
+                </ul>
+            </div>
+            <div class="timeline-item">
+                <div class="phase-num">Phase 3</div>
+                <div class="timeline-dot"></div>
+                <h3>Construction</h3>
+                <ul>
+                    <li>Prefab module assembly</li>
+                    <li>IoT progress monitoring</li>
+                    <li>Low-carbon materials</li>
+                    <li>Safety & compliance</li>
+                </ul>
+            </div>
+            <div class="timeline-item">
+                <div class="phase-num">Phase 4</div>
+                <div class="timeline-dot"></div>
+                <h3>Commissioning</h3>
+                <ul>
+                    <li>Integrated systems testing</li>
+                    <li>Tier certification</li>
+                    <li>Operational readiness</li>
+                    <li>Handover & go-live</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tier Standards -->
+<section id="tiers">
+    <div class="container">
+        <div class="section-header fade-in">
+            <div class="section-label">🏛️ Standards</div>
+            <h2>Uptime Institute Tier Classification</h2>
+            <p>The global benchmark for data center reliability, redundancy, and uptime guarantees.</p>
+        </div>
+        <div class="tier-grid fade-in">
+            <div class="tier-card">
+                <div class="tier-num">I</div>
+                <h3>Basic Capacity</h3>
+                <div class="uptime">99.671%</div>
+                <div class="downtime">~28.8 hours downtime/year</div>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-top:1rem;">Single non-redundant path. No backup components.</p>
+            </div>
+            <div class="tier-card">
+                <div class="tier-num">II</div>
+                <h3>Redundant Components</h3>
+                <div class="uptime">99.741%</div>
+                <div class="downtime">~22 hours downtime/year</div>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-top:1rem;">Single path with redundant power/cooling components.</p>
+            </div>
+            <div class="tier-card">
+                <div class="tier-num">III</div>
+                <h3>Concurrently Maintainable</h3>
+                <div class="uptime">99.982%</div>
+                <div class="downtime">~1.6 hours downtime/year</div>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-top:1rem;">Multiple paths, N+1 redundancy. Zero-downtime maintenance.</p>
+            </div>
+            <div class="tier-card">
+                <div class="tier-num">IV</div>
+                <h3>Fault Tolerant</h3>
+                <div class="uptime">99.995%</div>
+                <div class="downtime">~26.3 min downtime/year</div>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-top:1rem;">Full 2N redundancy. Survives worst-case failures.</p>
+            </div>
+        </div>
+        <div class="grid-2 fade-in" style="margin-top:2rem;">
+            <div class="chart-card">
+                <h3>Uptime Comparison by Tier</h3>
+                <div class="subtitle">Annual uptime percentage</div>
+                <div class="chart-wrapper"><canvas id="tierUptimeChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Annual Downtime by Tier</h3>
+                <div class="subtitle">Hours of downtime per year</div>
+                <div class="chart-wrapper"><canvas id="tierDowntimeChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Infrastructure -->
+<section id="infrastructure">
+    <div class="container">
+        <div class="section-header fade-in">
+            <div class="section-label">⚡ Systems</div>
+            <h2>Infrastructure Components</h2>
+            <p>The critical systems that keep data centers running 24/7/365.</p>
+        </div>
+        <div class="grid-2 fade-in">
+            <div class="chart-card">
+                <h3>OpEx Cost Distribution</h3>
+                <div class="subtitle">Breakdown of operating expenditure categories</div>
+                <div class="chart-wrapper"><canvas id="opexChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Rack Power Density Evolution</h3>
+                <div class="subtitle">kW per rack: traditional vs. AI workloads</div>
+                <div class="chart-wrapper"><canvas id="rackPowerChart"></canvas></div>
+            </div>
+        </div>
+        <div class="grid-4 fade-in" style="margin-top:2rem;">
+            <div class="card">
+                <h3>⚡ Power</h3>
+                <p>Dual-feed grid, UPS, backup generators, PDUs, and BESS. Electricity is 40–60% of total OpEx.</p>
+            </div>
+            <div class="card">
+                <h3>❄️ Cooling</h3>
+                <p>CRAC, hot/cold aisle containment, liquid cooling, and immersion systems for AI-density racks.</p>
+            </div>
+            <div class="card">
+                <h3>🌐 Networking</h3>
+                <p>Core routers, fiber-optic cabling, redundant ISPs, firewalls, and low-latency switching.</p>
+            </div>
+            <div class="card">
+                <h3>🔒 Security</h3>
+                <p>Biometric access, 24/7 CCTV, mantraps, perimeter fencing, and gas-based fire suppression.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Market & Growth -->
+<section id="market">
+    <div class="container">
+        <div class="section-header fade-in">
+            <div class="section-label">📈 Growth</div>
+            <h2>Market Dynamics</h2>
+            <p>AI is the #1 growth driver — reshaping data center design, location, and economics.</p>
+        </div>
+        <div class="kpi-strip fade-in">
+            <div class="kpi">
+                <div class="icon">🏗️</div>
+                <div class="value">1,297</div>
+                <div class="label">Operational Hyperscale DCs</div>
+            </div>
+            <div class="kpi">
+                <div class="icon">📐</div>
+                <div class="value">770+</div>
+                <div class="label">In Planning / Construction</div>
+            </div>
+            <div class="kpi">
+                <div class="icon">🤖</div>
+                <div class="value">~50%</div>
+                <div class="label">AI Workloads by 2030</div>
+            </div>
+            <div class="kpi">
+                <div class="icon">💰</div>
+                <div class="value">$3T</div>
+                <div class="label">Investment Needed by 2030</div>
+            </div>
+            <div class="kpi">
+                <div class="icon">🌍</div>
+                <div class="value">70%</div>
+                <div class="label">US Capacity by Hyperscalers</div>
+            </div>
+        </div>
+        <div class="grid-2 fade-in">
+            <div class="chart-card">
+                <h3>Market Growth Projection</h3>
+                <div class="subtitle">Global data center market value ($B) — 2023 to 2030</div>
+                <div class="chart-wrapper"><canvas id="marketGrowthChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>AI Workload Share Over Time</h3>
+                <div class="subtitle">Percentage of total data center workloads attributed to AI</div>
+                <div class="chart-wrapper"><canvas id="aiWorkloadChart"></canvas></div>
+            </div>
+        </div>
+        <div class="grid-2 fade-in" style="margin-top:2rem;">
+            <div class="chart-card">
+                <h3>Hyperscale Data Center Growth</h3>
+                <div class="subtitle">Operational hyperscale DCs worldwide</div>
+                <div class="chart-wrapper"><canvas id="hyperscaleGrowthChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Global Power Demand Forecast</h3>
+                <div class="subtitle">Total data center power demand (GW)</div>
+                <div class="chart-wrapper"><canvas id="powerDemandChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Economics -->
+<section id="economics">
+    <div class="container">
+        <div class="section-header fade-in">
+            <div class="section-label">💲 Financials</div>
+            <h2>Financial Economics</h2>
+            <p>CapEx, OpEx, and ROI benchmarks for modern data center development.</p>
+        </div>
+        <div class="grid-2 fade-in">
+            <div class="chart-card">
+                <h3>CapEx per MW by Facility Type</h3>
+                <div class="subtitle">Capital expenditure in millions USD</div>
+                <div class="chart-wrapper"><canvas id="capexChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>CapEx Breakdown</h3>
+                <div class="subtitle">Where the construction budget goes</div>
+                <div class="chart-wrapper"><canvas id="capexBreakdownChart"></canvas></div>
+            </div>
+        </div>
+        <div class="fade-in" style="margin-top:2rem;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Standard Facility</th>
+                        <th>AI / High-Density</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>CapEx per MW</td><td>$10M – $12M</td><td>$20M+</td></tr>
+                    <tr><td>OpEx per MW / Year</td><td>$500K – $1.2M</td><td>$1.2M+</td></tr>
+                    <tr><td>Construction per sq ft</td><td>$600 – $1,100</td><td>$1,100+</td></tr>
+                    <tr><td>Land (US avg per acre)</td><td colspan="2">$244,000 (↑23% YoY)</td></tr>
+                    <tr><td>ROI Period</td><td>7 – 12 years</td><td>5 – 10 years</td></tr>
+                    <tr><td>IRR Target (30 MW example)</td><td colspan="2">~$100M/yr revenue for 10% IRR on $300M CapEx</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Sustainability -->
+<section id="sustainability">
+    <div class="container">
+        <div class="section-header fade-in">
+            <div class="section-label">🌿 Green</div>
+            <h2>Sustainability & Environmental Impact</h2>
+            <p>Tracking efficiency improvements, renewable adoption, and the path to net-zero.</p>
+        </div>
+        <div class="grid-2 fade-in">
+            <div class="chart-card">
+                <h3>PUE Trend Over Time</h3>
+                <div class="subtitle">Industry average Power Usage Effectiveness (lower = better)</div>
+                <div class="chart-wrapper"><canvas id="pueChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Renewable Energy Coverage</h3>
+                <div class="subtitle">% of energy needs met by renewables (2025)</div>
+                <div class="chart-wrapper"><canvas id="renewableChart"></canvas></div>
+            </div>
+        </div>
+        <div class="grid-3 fade-in" style="margin-top:2rem;">
+            <div class="card">
+                <h3>🔋 PUE</h3>
+                <p><strong style="font-size:1.5rem;color:var(--accent-green);">1.38</strong><br>Industry average (2024), down from 1.44 in 2019. Hyperscalers achieve ~1.22.</p>
+            </div>
+            <div class="card">
+                <h3>💧 WUE</h3>
+                <p><strong style="font-size:1.5rem;color:var(--accent-cyan);">&lt;0.2</strong><br>Target L/kWh for high-efficiency centers. Water consumption up ~10% in 5 years.</p>
+            </div>
+            <div class="card">
+                <h3>🌱 Net Zero</h3>
+                <p><strong style="font-size:1.5rem;color:var(--accent-purple);">2030</strong><br>Target year for most major operators. Scope 2/3 carbon tracking now standard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Emerging Technology -->
+<section id="technology">
+    <div class="container">
+        <div class="section-header fade-in">
+            <div class="section-label">🚀 Innovation</div>
+            <h2>Emerging Technologies</h2>
+            <p>The frontier technologies reshaping how data centers are built and operated.</p>
+        </div>
+        <div class="grid-4 fade-in">
+            <div class="tech-card">
+                <div class="tech-icon">💧</div>
+                <h3>Liquid Cooling</h3>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">Direct-to-chip and immersion cooling for 80–250 kW racks. 73% adoption in new AI facilities.</p>
+                <span class="tag tag-active">Widely Adopted</span>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">📦</div>
+                <h3>Modular Construction</h3>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">Prefab modules cut build timelines by 50%. Factory quality with on-site assembly speed.</p>
+                <span class="tag tag-active">Widely Adopted</span>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🤖</div>
+                <h3>AI-Driven Ops</h3>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">Dynamic cooling, predictive maintenance, workload shifting. Up to 30% energy savings.</p>
+                <span class="tag tag-emerging">Growing Fast</span>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">⚛️</div>
+                <h3>Small Modular Reactors</h3>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">10–300 MW nuclear reactors for carbon-free on-site power. Microsoft actively exploring.</p>
+                <span class="tag tag-future">Emerging</span>
+            </div>
+        </div>
+        <div class="grid-2 fade-in" style="margin-top:2rem;">
+            <div class="chart-card">
+                <h3>Cooling Technology Adoption</h3>
+                <div class="subtitle">New AI facility cooling methods (2025)</div>
+                <div class="chart-wrapper"><canvas id="coolingChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Construction Method Comparison</h3>
+                <div class="subtitle">Timeline reduction with modular vs. traditional builds</div>
+                <div class="chart-wrapper"><canvas id="constructionChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Key Players -->
+<section id="players">
+    <div class="container">
+        <div class="section-header fade-in">
+            <div class="section-label">🏢 Industry</div>
+            <h2>Key Industry Players</h2>
+            <p>The hyperscalers and colocation giants driving the global data center buildout.</p>
+        </div>
+        <h3 style="font-size:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem;" class="fade-in">Hyperscale Operators</h3>
+        <div class="player-grid fade-in">
+            <div class="player-card">
+                <div class="player-avatar" style="background:linear-gradient(135deg,#FF9900,#FF6600);color:#fff;">A</div>
+                <div class="player-info">
+                    <h4>AWS (Amazon)</h4>
+                    <div class="role">Hyperscaler</div>
+                    <div class="detail">Largest IT capacity worldwide; massive AI-optimized self-built campuses</div>
+                </div>
+            </div>
+            <div class="player-card">
+                <div class="player-avatar" style="background:linear-gradient(135deg,#00A4EF,#0078D4);color:#fff;">M</div>
+                <div class="player-info">
+                    <h4>Microsoft Azure</h4>
+                    <div class="role">Hyperscaler</div>
+                    <div class="detail">$80B+ AI infrastructure investment in 2025; sovereign cloud zones</div>
+                </div>
+            </div>
+            <div class="player-card">
+                <div class="player-avatar" style="background:linear-gradient(135deg,#4285F4,#34A853);color:#fff;">G</div>
+                <div class="player-info">
+                    <h4>Google Cloud</h4>
+                    <div class="role">Hyperscaler</div>
+                    <div class="detail">Billions in new AI-optimized facilities; leased + self-built expansion</div>
+                </div>
+            </div>
+            <div class="player-card">
+                <div class="player-avatar" style="background:linear-gradient(135deg,#1877F2,#0668E1);color:#fff;">M</div>
+                <div class="player-info">
+                    <h4>Meta</h4>
+                    <div class="role">Hyperscaler</div>
+                    <div class="detail">Rapid expansion with hyperscale campuses for AI and metaverse workloads</div>
+                </div>
+            </div>
+        </div>
+        <h3 style="font-size:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin:2rem 0 1rem;" class="fade-in">Colocation Providers</h3>
+        <div class="player-grid fade-in">
+            <div class="player-card">
+                <div class="player-avatar" style="background:linear-gradient(135deg,#ED1C24,#C4161C);color:#fff;">E</div>
+                <div class="player-info">
+                    <h4>Equinix</h4>
+                    <div class="role">Colocation Leader</div>
+                    <div class="detail">Largest global colocation provider; aiming to double capacity by 2029</div>
+                </div>
+            </div>
+            <div class="player-card">
+                <div class="player-avatar" style="background:linear-gradient(135deg,#003087,#005EB8);color:#fff;">D</div>
+                <div class="player-info">
+                    <h4>Digital Realty</h4>
+                    <div class="role">Colocation</div>
+                    <div class="detail">Largest US leased power share; hyperscaler-dominated tenant base</div>
+                </div>
+            </div>
+            <div class="player-card">
+                <div class="player-avatar" style="background:linear-gradient(135deg,#2E86AB,#1B4965);color:#fff;">C</div>
+                <div class="player-info">
+                    <h4>CyrusOne</h4>
+                    <div class="role">Colocation</div>
+                    <div class="detail">Major US/Europe presence serving large enterprise and cloud clients</div>
+                </div>
+            </div>
+            <div class="player-card">
+                <div class="player-avatar" style="background:linear-gradient(135deg,#6B21A8,#9333EA);color:#fff;">+</div>
+                <div class="player-info">
+                    <h4>NTT, QTS, Iron Mountain, STACK</h4>
+                    <div class="role">Tier-2 Providers</div>
+                    <div class="detail">Rapidly expanding mid-tier operators competing globally</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Challenges -->
+<section id="challenges">
+    <div class="container">
+        <div class="section-header fade-in">
+            <div class="section-label">⚠️ Risks</div>
+            <h2>Challenges & Risks</h2>
+            <p>The critical bottlenecks and risks facing data center developers in 2025–2026.</p>
+        </div>
+        <div class="challenge-list fade-in">
+            <div class="challenge-item">
+                <h4>⚡ Power & Grid Constraints</h4>
+                <p>The #1 bottleneck. Global demand doubling to ~200 GW by 2030. Multi-year connection delays in major markets like Northern Virginia, Dublin, and Singapore.</p>
+            </div>
+            <div class="challenge-item">
+                <h4>🔗 Supply Chain Disruption</h4>
+                <p>Extended lead times for transformers, switchgear, and cooling equipment. Skilled labor shortages and material cost inflation impacting budgets and timelines.</p>
+            </div>
+            <div class="challenge-item">
+                <h4>🗺️ Land Scarcity</h4>
+                <p>Prime sites near power substations and fiber routes increasingly scarce. US land costs up 23% YoY. Competition with logistics and manufacturing.</p>
+            </div>
+            <div class="challenge-item">
+                <h4>📋 Regulatory & Permitting</h4>
+                <p>Multi-year permitting processes. Community opposition growing. Amsterdam and Dublin have paused new permits. Evolving ESG compliance requirements.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <p>Data Center Development Research Report — April 2026</p>
+        <p style="margin-top:0.5rem;">Sources: <a href="https://www.jll.com/en-us/insights/market-outlook/data-center-outlook">JLL</a> · <a href="https://www.cbre.com/insights/reports/global-data-center-trends-2025">CBRE</a> · <a href="https://uptimeinstitute.com/Tiers">Uptime Institute</a> · <a href="https://www.datacenterknowledge.com">Data Center Knowledge</a> · <a href="https://www.datacenterfrontier.com">Data Center Frontier</a></p>
+    </div>
+</footer>
+
+<script>
+// Chart defaults
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.pointStyleWidth = 10;
+Chart.defaults.plugins.legend.labels.padding = 16;
+
+// Tier Uptime Chart
+new Chart(document.getElementById('tierUptimeChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Tier I', 'Tier II', 'Tier III', 'Tier IV'],
+        datasets: [{
+            label: 'Uptime %',
+            data: [99.671, 99.741, 99.982, 99.995],
+            backgroundColor: ['#f43f5e', '#f59e0b', '#3b82f6', '#10b981'],
+            borderRadius: 8,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { min: 99.5, max: 100, ticks: { callback: v => v + '%' } }
+        }
+    }
+});
+
+// Tier Downtime Chart
+new Chart(document.getElementById('tierDowntimeChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Tier I', 'Tier II', 'Tier III', 'Tier IV'],
+        datasets: [{
+            label: 'Hours/Year',
+            data: [28.8, 22, 1.6, 0.44],
+            backgroundColor: ['#f43f5e', '#f59e0b', '#3b82f6', '#10b981'],
+            borderRadius: 8,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { title: { display: true, text: 'Hours' } }
+        }
+    }
+});
+
+// OpEx Breakdown
+new Chart(document.getElementById('opexChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Electricity', 'Maintenance', 'Labor', 'Water & Other'],
+        datasets: [{
+            data: [50, 30, 12, 8],
+            backgroundColor: ['#3b82f6', '#8b5cf6', '#06b6d4', '#10b981'],
+            borderWidth: 0,
+            hoverOffset: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    }
+});
+
+// Rack Power Density
+new Chart(document.getElementById('rackPowerChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Traditional', 'Cloud/Enterprise', 'AI Training', 'AI (High-End)'],
+        datasets: [{
+            label: 'kW per Rack',
+            data: [15, 40, 130, 250],
+            backgroundColor: ['#64748b', '#3b82f6', '#8b5cf6', '#f43f5e'],
+            borderRadius: 8,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { title: { display: true, text: 'kW per Rack' } }
+        }
+    }
+});
+
+// Market Growth
+new Chart(document.getElementById('marketGrowthChart'), {
+    type: 'line',
+    data: {
+        labels: ['2023', '2024', '2025', '2026', '2027', '2028', '2029', '2030'],
+        datasets: [{
+            label: 'Market Size ($B)',
+            data: [410, 465, 527, 600, 685, 780, 890, 1020],
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59,130,246,0.1)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#3b82f6',
+            pointRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { ticks: { callback: v => '$' + v + 'B' } }
+        }
+    }
+});
+
+// AI Workload Share
+new Chart(document.getElementById('aiWorkloadChart'), {
+    type: 'line',
+    data: {
+        labels: ['2023', '2024', '2025', '2026', '2027', '2028', '2029', '2030'],
+        datasets: [{
+            label: 'AI Workloads',
+            data: [15, 20, 25, 30, 35, 40, 45, 50],
+            borderColor: '#8b5cf6',
+            backgroundColor: 'rgba(139,92,246,0.1)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#8b5cf6',
+            pointRadius: 5
+        }, {
+            label: 'Non-AI Workloads',
+            data: [85, 80, 75, 70, 65, 60, 55, 50],
+            borderColor: '#64748b',
+            backgroundColor: 'rgba(100,116,139,0.05)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#64748b',
+            pointRadius: 5,
+            borderDash: [5, 5]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { max: 100, ticks: { callback: v => v + '%' } }
+        }
+    }
+});
+
+// Hyperscale Growth
+new Chart(document.getElementById('hyperscaleGrowthChart'), {
+    type: 'bar',
+    data: {
+        labels: ['2020', '2021', '2022', '2023', '2024', '2025', '2026E', '2028E', '2030E'],
+        datasets: [{
+            label: 'Operational',
+            data: [600, 720, 850, 1000, 1150, 1297, 1500, 1800, 2100],
+            backgroundColor: '#3b82f6',
+            borderRadius: 6,
+            borderSkipped: false
+        }, {
+            label: 'Planned/Under Construction',
+            data: [200, 280, 350, 450, 580, 770, 900, 700, 400],
+            backgroundColor: 'rgba(59,130,246,0.3)',
+            borderRadius: 6,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+            x: { stacked: true },
+            y: { stacked: true, title: { display: true, text: 'Number of Facilities' } }
+        }
+    }
+});
+
+// Power Demand
+new Chart(document.getElementById('powerDemandChart'), {
+    type: 'line',
+    data: {
+        labels: ['2023', '2024', '2025', '2026', '2027', '2028', '2029', '2030'],
+        datasets: [{
+            label: 'Power Demand (GW)',
+            data: [80, 95, 110, 125, 145, 165, 182, 200],
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245,158,11,0.1)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#f59e0b',
+            pointRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { title: { display: true, text: 'Gigawatts (GW)' } }
+        }
+    }
+});
+
+// CapEx per MW
+new Chart(document.getElementById('capexChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Brownfield', 'Standard Hyperscale', 'Modular Build', 'AI / High-Density'],
+        datasets: [{
+            label: 'Low ($M)',
+            data: [7, 10, 11, 20],
+            backgroundColor: '#3b82f6',
+            borderRadius: 6,
+            borderSkipped: false
+        }, {
+            label: 'High ($M)',
+            data: [1, 2, 1, 10],
+            backgroundColor: '#8b5cf6',
+            borderRadius: 6,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+            x: {},
+            y: { stacked: true, ticks: { callback: v => '$' + v + 'M' }, title: { display: true, text: 'CapEx per MW' } }
+        }
+    }
+});
+
+// CapEx Breakdown
+new Chart(document.getElementById('capexBreakdownChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['MEP Systems', 'IT Infrastructure', 'Land Acquisition', 'Building & Structure', 'Other (Security, Permits)'],
+        datasets: [{
+            data: [50, 20, 15, 10, 5],
+            backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#06b6d4', '#64748b'],
+            borderWidth: 0,
+            hoverOffset: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+
+// PUE Trend
+new Chart(document.getElementById('pueChart'), {
+    type: 'line',
+    data: {
+        labels: ['2019', '2020', '2021', '2022', '2023', '2024'],
+        datasets: [{
+            label: 'Industry Average',
+            data: [1.44, 1.42, 1.40, 1.39, 1.38, 1.38],
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245,158,11,0.1)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 5,
+            pointBackgroundColor: '#f59e0b'
+        }, {
+            label: 'Hyperscaler Best-in-Class',
+            data: [1.25, 1.24, 1.23, 1.22, 1.22, 1.22],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16,185,129,0.05)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 5,
+            pointBackgroundColor: '#10b981'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { min: 1.1, max: 1.5, title: { display: true, text: 'PUE Ratio' } }
+        }
+    }
+});
+
+// Renewable Coverage
+new Chart(document.getElementById('renewableChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Hyperscalers', 'Colocation Providers', 'Enterprise On-Prem'],
+        datasets: [{
+            label: 'Renewable %',
+            data: [91, 62, 35],
+            backgroundColor: ['#10b981', '#06b6d4', '#64748b'],
+            borderRadius: 8,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { max: 100, ticks: { callback: v => v + '%' } }
+        }
+    }
+});
+
+// Cooling Adoption
+new Chart(document.getElementById('coolingChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Liquid (Direct-to-Chip)', 'Immersion Cooling', 'Advanced Air Cooling', 'Traditional CRAC'],
+        datasets: [{
+            data: [45, 28, 18, 9],
+            backgroundColor: ['#06b6d4', '#3b82f6', '#8b5cf6', '#64748b'],
+            borderWidth: 0,
+            hoverOffset: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+
+// Construction Comparison
+new Chart(document.getElementById('constructionChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Planning', 'Design', 'Build', 'Commissioning', 'Total'],
+        datasets: [{
+            label: 'Traditional (months)',
+            data: [6, 8, 18, 4, 36],
+            backgroundColor: '#64748b',
+            borderRadius: 6,
+            borderSkipped: false
+        }, {
+            label: 'Modular (months)',
+            data: [4, 5, 8, 3, 18],
+            backgroundColor: '#10b981',
+            borderRadius: 6,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+            y: { title: { display: true, text: 'Months' } }
+        }
+    }
+});
+
+// Scroll animation
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
